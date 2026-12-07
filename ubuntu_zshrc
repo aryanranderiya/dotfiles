@@ -37,6 +37,14 @@ plugins=(
 # mise (node, pnpm, uv, fzf, eza, ... are managed by mise)
 command -v mise >/dev/null && eval "$(mise activate zsh)"
 
+# Must precede oh-my-zsh: compinit only reads fpath once. The repo copy holds
+# _eza; the local dir holds per-machine completions.
+fpath=(
+    "$HOME/dotfiles/zsh/site-functions"
+    "$HOME/.local/share/zsh/site-functions"
+    $fpath
+)
+
 source $ZSH/oh-my-zsh.sh
 
 # fzf-tab config
@@ -67,7 +75,12 @@ esac
 [ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"
 
 # Commands
-command -v fzf >/dev/null && source <(fzf --zsh)
+# Guard on a real terminal: fzf restores its options with `eval`, including
+# `setopt zle`, which fails when there is no tty (e.g. `zsh -i -c`).
+if [[ -o zle && -t 0 ]] && command -v fzf >/dev/null; then
+  fzf_default_completion=fzf-tab-complete
+  source <(fzf --zsh)
+fi
 [ -f "$HOME/.atuin/bin/env" ] && . "$HOME/.atuin/bin/env"
 command -v atuin >/dev/null && eval "$(atuin init zsh)"
 command -v fastfetch >/dev/null && fastfetch

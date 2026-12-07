@@ -31,8 +31,6 @@ plugins=(
     uv # This plugin automatically installs uv's completions for you, and keeps them up to date. It also adds convenient aliases
     alias-finder # This plugin searches the defined aliases and outputs any that match the command inputted. This makes learning new aliases easier.
     command-not-found # This plugin uses the command-not-found package for zsh to provide suggested packages to be installed if a command cannot be found.
-    fzf-tab # This plugin adds fzf integration for tab completion.
-    zsh-autocomplete # This plugin provides a more powerful and flexible autocomplete experience for zsh.
     docker-compose # Adds auto-completion and aliases for docker-compose.
     gh  # Adds completion and aliases for GitHub's CLI tool
     mise # https://github.com/g-plane/pnpm-shell-completion?tab=readme-ov-file#oh-my-zsh
@@ -40,6 +38,21 @@ plugins=(
 
 # mise (node, pnpm, uv, fzf, eza, ... are managed by mise)
 command -v mise >/dev/null && eval "$(mise activate zsh)"
+
+# zsh-autocomplete must be sourced BEFORE compinit: compinit autoloads its
+# helper functions from Completions/. oh-my-zsh runs compinit before plugins
+# load, so listing it in plugins=() leaves those helpers unregistered and every
+# Tab press silently fails. It owns the Tab menu, so fzf-tab cannot also be on.
+source "$HOME/.oh-my-zsh/custom/plugins/zsh-autocomplete/zsh-autocomplete.plugin.zsh"
+
+# Must precede oh-my-zsh: compinit only reads fpath once, and it autoloads
+# completion functions from here. The repo copy holds _eza; the local dir holds
+# per-machine completions such as _sentry.
+fpath=(
+    "$HOME/dotfiles/zsh/site-functions"
+    "$HOME/.local/share/zsh/site-functions"
+    $fpath
+)
 
 source $ZSH/oh-my-zsh.sh
 
@@ -55,7 +68,19 @@ alias df="duf"
 command -v fastfetch >/dev/null && fastfetch
 command -v atuin >/dev/null && eval "$(atuin init zsh)"
 command -v thefuck >/dev/null && eval $(thefuck --alias)
-command -v fzf >/dev/null && source <(fzf --zsh)
+# fzf keybindings (Ctrl-R, Ctrl-T, Alt-C). Keep ^I for fzf's `**<Tab>` trigger,
+# but fall back to zsh-autocomplete's complete-word widget instead of letting fzf
+# capture whatever ^I was bound to at load time (that is how Tab went dead).
+# Guard on a real terminal: zsh reports the `zle` option for every interactive
+# shell, but with no tty (e.g. `zsh -i -c`) fzf's option-restoring `eval`, which
+# includes `setopt zle`, fails. Without a tty there are no keybindings to set.
+if [[ -o zle && -t 0 ]] && command -v fzf >/dev/null; then
+  fzf_default_completion=complete-word
+  source <(fzf --zsh)
+fi
 
 # Machine-local overrides (not committed) — e.g. extra PATH entries
 [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
+
+# Added by Antigravity CLI installer
+export PATH="/Users/aryan/.local/bin:$PATH"
