@@ -1,8 +1,5 @@
 export ZSH="$HOME/.oh-my-zsh"
 
-# Tools installed by mise need to be on PATH before anything uses them
-export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
-
 # Env Variables
 # ZSH_THEME="robbyrussell"
 ZSH_THEME="af-magic"
@@ -56,16 +53,19 @@ fpath=(
 
 source $ZSH/oh-my-zsh.sh
 
-# Aliases
-alias cd="z"
-alias ls="eza"
-alias ping="gping"
-alias ps="procs"
-alias fd="find"
-alias df="duf"
+# A human's terminal only: coding agents (CLAUDECODE, no TTY) parse ps/ls/df
+# output and must get the real commands, and no fastfetch banner.
+if [[ -t 1 && -z $CLAUDECODE ]]; then
+    alias cd="z"
+    alias ls="eza"
+    alias ping="gping"
+    alias ps="procs"
+    alias fd="find"
+    alias df="duf"
+    command -v fastfetch >/dev/null && fastfetch
+fi
 
 # Commands (guarded so a fresh machine without the tools still opens a shell)
-command -v fastfetch >/dev/null && fastfetch
 command -v atuin >/dev/null && eval "$(atuin init zsh)"
 command -v thefuck >/dev/null && eval $(thefuck --alias)
 # fzf keybindings (Ctrl-R, Ctrl-T, Alt-C). Keep ^I for fzf's `**<Tab>` trigger,

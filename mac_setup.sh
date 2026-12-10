@@ -119,6 +119,7 @@ link() {
   echo "  $dst -> $src"
 }
 link "$DOTFILES_DIR/dot_zshrc"      "$HOME/.zshrc"
+link "$DOTFILES_DIR/dot_zshenv"     "$HOME/.zshenv"
 # Ghostty on macOS reads the Application Support path; the XDG path covers
 # CLI contexts. Both point at the same repo file.
 link "$DOTFILES_DIR/ghostty_config" "$HOME/Library/Application Support/com.mitchellh.ghostty/config"
